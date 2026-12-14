@@ -43,6 +43,7 @@ import {
   layout,
   loadImage,
   mmToPx,
+  processPhotoLocally,
   sheetCount,
   type ProcessedPhoto,
   type RenderSpec,
@@ -134,20 +135,11 @@ export default function Studio() {
   const active = items.find((i) => i.id === activeId) ?? null;
   const patch = (id: string, p: Partial<Item>) => setItems((list) => list.map((i) => (i.id === id ? { ...i, ...p } : i)));
 
-  const processMutation = useMutation({
+ const processMutation = useMutation({
     mutationFn: async ({ file, options }: { file: File; options: CleanupOptions }) => {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("enhance", String(options.enhance));
-      fd.append("fix_glare", String(options.fix_glare));
-      fd.append("fix_blemishes", String(options.fix_blemishes));
-      fd.append("straighten", String(options.straighten));
-      fd.append("clean_hair", String(options.clean_hair));
-      fd.append("strength", options.strength);
-      return apiPostForm<ProcessedPhoto>("/photos/process", fd);
+      return processPhotoLocally(file, options);
     },
   });
-
   const runOne = useCallback(
     async (id: string, options: CleanupOptions) => {
       const file = files.current.get(id);
